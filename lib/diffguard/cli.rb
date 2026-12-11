@@ -81,14 +81,19 @@ module DiffGuard
     end
 
     def run_benchmark(argv)
-      options = { runs: BenchmarkRunner::MIN_RUNS, live: false }
+      options = { runs: BenchmarkRunner::MIN_RUNS, live: false, pace: 4.2 }
       OptionParser.new do |opts|
         opts.on("--runs N", Integer, "Bağımsız koşu sayısı (en az 5)") { |v| options[:runs] = v }
         opts.on("--live", "FakeModel yerine gerçek Jev API ile çalıştır") { options[:live] = true }
+        opts.on("--pace SEC", Float, "Canlı API istekleri arası bekleme süresi (sn)") { |v| options[:pace] = v }
       end.parse!(argv)
 
       config = Config.new
-      model = options[:live] ? select_model(config, use_fake: false) : FakeModel.new(allowed_options: config.allowed_codes)
+      model = if options[:live]
+                select_model(config, use_fake: false, min_interval_seconds: options[:pace])
+              else
+                FakeModel.new(allowed_options: config.allowed_codes)
+              end
       runner = BenchmarkRunner.new(model: model, config: config)
       report = runner.run(runs: options[:runs], save_report: true)
       print_benchmark_report(report)
@@ -111,7 +116,7 @@ module DiffGuard
       0
     end
 
-    def select_model(config, use_fake:)
+    def select_model(config, use_fake:, min_interval_seconds: 0.0)
       if use_fake
         return FakeModel.new(allowed_options: config.allowed_codes)
       end
@@ -123,7 +128,7 @@ module DiffGuard
               "API ayarlarını yapılandırın veya çevrimdışı test için '--fake' bayrağını kullanın."
       end
 
-      JevClient.new(config: config)
+      JevClient.new(config: config, min_interval_seconds: min_interval_seconds)
     end
 
     def print_analysis_result(queue, total_seconds, avg_jev_ms, card)
