@@ -81,12 +81,15 @@ module DiffGuard
     end
 
     def run_benchmark(argv)
-      options = { runs: BenchmarkRunner::MIN_RUNS }
+      options = { runs: BenchmarkRunner::MIN_RUNS, live: false }
       OptionParser.new do |opts|
         opts.on("--runs N", Integer, "Bağımsız koşu sayısı (en az 5)") { |v| options[:runs] = v }
+        opts.on("--live", "FakeModel yerine gerçek Jev API ile çalıştır") { options[:live] = true }
       end.parse!(argv)
 
-      runner = BenchmarkRunner.new
+      config = Config.new
+      model = options[:live] ? select_model(config, use_fake: false) : FakeModel.new(allowed_options: config.allowed_codes)
+      runner = BenchmarkRunner.new(model: model, config: config)
       report = runner.run(runs: options[:runs], save_report: true)
       print_benchmark_report(report)
       0

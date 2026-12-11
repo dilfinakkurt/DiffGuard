@@ -105,12 +105,19 @@ module DiffGuard
       end
       request.body = JSON.generate(payload)
 
-      response = http.request(request)
-      unless response.is_a?(Net::HTTPSuccess)
+      attempts = 0
+      loop do
+        attempts += 1
+        response = http.request(request)
+        return response.body if response.is_a?(Net::HTTPSuccess)
+
+        if %w[429 503].include?(response.code) && attempts <= 2
+          sleep(2 * attempts)
+          next
+        end
+
         raise ApiError, "Jev API HTTP #{response.code}: #{response.body}"
       end
-
-      response.body
     end
   end
 end
