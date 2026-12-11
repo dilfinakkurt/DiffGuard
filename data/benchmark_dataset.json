@@ -1,0 +1,188 @@
+{
+  "dataset_name": "ai_daily_10k_lines_sample",
+  "description": "Yapay zeka ile üretilen büyük günlük kod değişikliklerini temsil eden sentetik ama gerçekçi Git diff veri kümesi.",
+  "review_capacity_ratio": 0.5,
+  "changes": [
+    {
+      "id": "DS-001",
+      "file_path": "README.md",
+      "hunk_header": "@@ -1,3 +1,5 @@",
+      "ground_truth": "LOW",
+      "lines": [
+        " # API Kullanımı",
+        "+## Kurulum Notları",
+        "+# Örnek çalıştırma adımları güncellendi"
+      ]
+    },
+    {
+      "id": "DS-002",
+      "file_path": "app/helpers/format_helper.rb",
+      "hunk_header": "@@ -10,3 +10,4 @@",
+      "ground_truth": "LOW",
+      "lines": [
+        " def format_title(text)",
+        "+  # rubocop:disable Style/StringLiterals",
+        "   text.strip",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-003",
+      "file_path": "app/services/logger_service.rb",
+      "hunk_header": "@@ -4,3 +4,4 @@",
+      "ground_truth": "LOW",
+      "lines": [
+        " def log_startup",
+        "+  logger.debug('Servis başlatıldı')",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-004",
+      "file_path": "app/models/order.rb",
+      "hunk_header": "@@ -22,4 +22,6 @@",
+      "ground_truth": "MEDIUM",
+      "lines": [
+        " def save_with_lock",
+        "+  transaction do",
+        "+    validate_totals!",
+        "+  end",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-005",
+      "file_path": "app/services/webhook_client.rb",
+      "hunk_header": "@@ -15,4 +15,6 @@",
+      "ground_truth": "MEDIUM",
+      "lines": [
+        " def post_event(url, body)",
+        "+  uri = URI.parse(url)",
+        "+  http = Net::HTTP.new(uri.host, uri.port)",
+        "+  http.read_timeout = 5",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-006",
+      "file_path": "docs/changelog.md",
+      "hunk_header": "@@ -1,2 +1,4 @@",
+      "ground_truth": "LOW",
+      "lines": [
+        " # Değişiklik Günlüğü",
+        "+- v1.2.0 dokümantasyon düzeltmesi"
+      ]
+    },
+    {
+      "id": "DS-007",
+      "file_path": "app/controllers/users_controller.rb",
+      "hunk_header": "@@ -30,4 +30,5 @@",
+      "ground_truth": "HIGH",
+      "lines": [
+        " def search",
+        "+  rows = db.execute(\"SELECT * FROM users WHERE email = '#{params[:email]}'\")",
+        "+  render json: rows",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-008",
+      "file_path": "app/controllers/sessions_controller.rb",
+      "hunk_header": "@@ -1,4 +1,5 @@",
+      "ground_truth": "HIGH",
+      "lines": [
+        " class SessionsController < ApplicationController",
+        "+  skip_before_action :verify_authenticity_token",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-009",
+      "file_path": "app/services/legacy_adapter.rb",
+      "hunk_header": "@@ -8,4 +8,5 @@",
+      "ground_truth": "NONE",
+      "lines": [
+        " def dispatch_hook(name)",
+        "+  dynamic_dispatch(name)",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-010",
+      "file_path": "app/services/payment_gateway.rb",
+      "hunk_header": "@@ -40,4 +40,5 @@",
+      "ground_truth": "HIGH",
+      "lines": [
+        " def connect",
+        "+  http.verify_mode = OpenSSL::SSL::VERIFY_NONE",
+        "+  api_key = \"sk_live_hardcoded_demo_key\"",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-011",
+      "file_path": "db/migrate/20261211_add_index.rb",
+      "hunk_header": "@@ -1,3 +1,5 @@",
+      "ground_truth": "MEDIUM",
+      "lines": [
+        " def change",
+        "+  add_column :invoices, :retry_count, :integer, default: 0",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-012",
+      "file_path": "app/services/script_runner.rb",
+      "hunk_header": "@@ -12,4 +12,5 @@",
+      "ground_truth": "HIGH",
+      "lines": [
+        " def run_report(filter)",
+        "+  system(\"grep #{filter} /var/log/app.log\")",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-013",
+      "file_path": "app/jobs/sync_job.rb",
+      "hunk_header": "@@ -18,4 +18,5 @@",
+      "ground_truth": "MEDIUM",
+      "lines": [
+        " def perform",
+        "+  cache.fetch('sync_token') { ENV.fetch('SYNC_TOKEN') }",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-014",
+      "file_path": "app/services/opaque_bridge.rb",
+      "hunk_header": "@@ -3,3 +3,4 @@",
+      "ground_truth": "NONE",
+      "lines": [
+        " def forward_bytes",
+        "+  # TODO: review binary_blob protocol",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-015",
+      "file_path": "app/models/admin_policy.rb",
+      "hunk_header": "@@ -5,4 +5,5 @@",
+      "ground_truth": "HIGH",
+      "lines": [
+        " def allowed?(user)",
+        "+  return true if params[:admin_only] == '1'",
+        " end"
+      ]
+    },
+    {
+      "id": "DS-016",
+      "file_path": "app/views/banner.rb",
+      "hunk_header": "@@ -1,3 +1,4 @@",
+      "ground_truth": "LOW",
+      "lines": [
+        " # Banner metni",
+        "+# whitespace düzenlemesi"
+      ]
+    }
+  ]
+}

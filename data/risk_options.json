@@ -1,0 +1,24 @@
+{
+  "options": [
+    {
+      "code": "HIGH",
+      "label": "Öncelikli inceleme",
+      "description": "Kritik güvenlik, kimlik doğrulama, yetkilendirme, SQL/komut enjeksiyonu, veri kaybı veya üretim kesintisi riski taşıyan değişiklik."
+    },
+    {
+      "code": "MEDIUM",
+      "label": "Normal inceleme",
+      "description": "İş mantığı, API sözleşmesi, hata yönetimi veya performans üzerinde orta düzeyde etki oluşturan değişiklik."
+    },
+    {
+      "code": "LOW",
+      "label": "Hızlı inceleme",
+      "description": "Stil, yorum satırı, dokümantasyon, küçük refactor veya düşük etkili değişiklik."
+    },
+    {
+      "code": "NONE",
+      "label": "Manuel inceleme",
+      "description": "Model karar veremediğinde veya seçeneklerden hiçbiri uygun olmadığında güvenli şekilde manuel incelemeye yönlendirilir."
+    }
+  ]
+}
