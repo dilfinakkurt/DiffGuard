@@ -7,9 +7,14 @@ require "uri"
 module DiffGuard
   # Net::HTTP + JSON client for a configurable Jev System 1 decision model.
   class JevClient
-    def initialize(config:, parser: nil)
+    RETRYABLE_CODES = %w[429 503].freeze
+    MAX_RETRIES = 3
+
+    def initialize(config:, parser: nil, min_interval_seconds: 0.0)
       @config = config
       @parser = parser || JevDecisionParser.new(allowed_options: config.allowed_codes)
+      @min_interval_seconds = Float(min_interval_seconds)
+      @last_request_at = nil
     end
 
     def decide(code_change)
@@ -20,12 +25,23 @@ module DiffGuard
               "Gerçek API bağlantısı için config/jev.json ve #{@config.api_key_env} ortam değişkenini yapılandırın."
       end
 
+      pace_request!
       started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       raw_body = perform_request(build_payload(code_change))
       elapsed_ms = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000.0
 
       decision_json = extract_decision_json(raw_body)
       @parser.parse(decision_json, latency_ms: elapsed_ms)
+    end
+
+    def parse_retry_delay_seconds(body, attempt)
+      text = body.to_s
+      if (match = text.match(/retry in\s+(\d+(?:\.\d+)?)s/i) || text.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/i))
+        delay = match[1].to_f.ceil + 1
+        return [[delay, 1].max, 65].min
+      end
+
+      4 * attempt
     end
 
     def extract_decision_json(raw_body)
@@ -108,16 +124,34 @@ module DiffGuard
       attempts = 0
       loop do
         attempts += 1
-        response = http.request(request)
-        return response.body if response.is_a?(Net::HTTPSuccess)
+        @last_request_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        begin
+          response = http.request(request)
+          return response.body if response.is_a?(Net::HTTPSuccess)
 
-        if %w[429 503].include?(response.code) && attempts <= 2
-          sleep(2 * attempts)
-          next
+          if RETRYABLE_CODES.include?(response.code) && attempts <= MAX_RETRIES
+            sleep(parse_retry_delay_seconds(response.body, attempts))
+            next
+          end
+
+          raise ApiError, "Jev API HTTP #{response.code}: #{response.body}"
+        rescue Net::ReadTimeout, Net::OpenTimeout => e
+          if attempts <= MAX_RETRIES
+            sleep(4 * attempts)
+            next
+          end
+
+          raise ApiError, "Jev API zaman aşımı: #{e.message}"
         end
-
-        raise ApiError, "Jev API HTTP #{response.code}: #{response.body}"
       end
+    end
+
+    def pace_request!
+      return if @min_interval_seconds <= 0.0 || @last_request_at.nil?
+
+      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - @last_request_at
+      remaining = @min_interval_seconds - elapsed
+      sleep(remaining) if remaining > 0.0
     end
   end
 end

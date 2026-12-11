@@ -3,7 +3,7 @@
   "endpoint_url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
   "model": "gemini-3.5-flash-lite",
   "api_key_env": "DIFFGUARD_JEV_API_KEY",
-  "timeout_seconds": 15,
+  "timeout_seconds": 30,
   "headers": {
     "Content-Type": "application/json"
   }

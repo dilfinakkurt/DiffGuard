@@ -31,15 +31,27 @@ Karar seçenekleri `data/risk_options.json` dosyasında kapalı küme olarak tan
 
 ## Öncesi / Sonrası Ölçüm Tablosu (5 Bağımsız Koşu)
 
-`data/benchmark_dataset.json` (16 sentetik değişiklik, inceleme kapasitesi: 8) üzerinde `ruby bin/diffguard benchmark` ile alınan gerçek ölçüm sonuçları:
+`data/benchmark_dataset.json` (16 sentetik değişiklik, inceleme kapasitesi: 8) üzerinde alınan gerçek ölçüm sonuçları:
+
+### 1. Canlı Gemini API (`gemini-3.5-flash-lite`) — `ruby bin/diffguard benchmark --live`
+
+| Yöntem | İnceleme Süresi (s) Ort (Min–Maks) | Riskli Tespit Oranı (Recall %) Ort (Min–Maks) | Kuyruk Süresi (ms) Ort (Min–Maks) | Jev Karar Süresi (ms) Ort (Min–Maks) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Öncesi** (Önceliklendirmesiz) | 1.1200s (1.1200–1.1200) | 44.44% (44.44–44.44) | 0.000 (0.000–0.000) | 0.000 (0.000–0.000) |
+| **Sonrası** (DiffGuard + Gemini) | 103.4414s (77.8671–139.3308) | 77.78% (77.78–77.78) | 0.108 (0.027–0.371) | 102913.191 (77306.550–138850.621) |
+
+- **Canlı Risk Dağılımı:** `HIGH: 6`, `MEDIUM: 3`, `LOW: 7`, `NONE: 0`
+- **Canlı Oyunlaştırma Karnesi:** `B` | **Toplam Puan:** `30` (Kritik +10: 5, Kaçırılan -15: 1, NONE Manuel +5: 0, Gereksiz HIGH -5: 1)
+
+### 2. Çevrimdışı Deterministik Model (`FakeModel`) — `ruby bin/diffguard benchmark`
 
 | Yöntem | İnceleme Süresi (s) Ort (Min–Maks) | Riskli Tespit Oranı (Recall %) Ort (Min–Maks) | Kuyruk Süresi (ms) Ort (Min–Maks) | Jev Karar Süresi (ms) Ort (Min–Maks) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Öncesi** (Önceliklendirmesiz) | 1.1200s (1.1200–1.1201) | 44.44% (44.44–44.44) | 0.000 (0.000–0.000) | 0.000 (0.000–0.000) |
-| **Sonrası** (DiffGuard + Jev) | 0.5615s (0.5606–0.5623) | 88.89% (88.89–88.89) | 0.020 (0.013–0.044) | 1.439 (0.554–2.261) |
+| **Sonrası** (DiffGuard + FakeModel) | 0.5615s (0.5606–0.5623) | 88.89% (88.89–88.89) | 0.020 (0.013–0.044) | 1.439 (0.554–2.261) |
 
-- **Risk Dağılımı:** `HIGH: 5`, `MEDIUM: 4`, `LOW: 5`, `NONE: 2`
-- **Oyunlaştırma Karnesi:** `A+` | **Toplam Puan:** `60` (Kritik +10: 5, Kaçırılan -15: 0, NONE Manuel +5: 2, Gereksiz HIGH -5: 0)
+- **Çevrimdışı Risk Dağılımı:** `HIGH: 5`, `MEDIUM: 4`, `LOW: 5`, `NONE: 2`
+- **Çevrimdışı Oyunlaştırma Karnesi:** `A+` | **Toplam Puan:** `60` (Kritik +10: 5, Kaçırılan -15: 0, NONE Manuel +5: 2, Gereksiz HIGH -5: 0)
 
 ## Kurulum ve Çalıştırma Komutları
 
@@ -70,4 +82,4 @@ ruby -Ilib:test test/run_all.rb
 
 ## Yapamadıklarım
 
-- **Canlı API ile 5 Koşuluk Benchmark:** Gerçek Gemini API (`gemini-3.5-flash-lite`) ile canlı `analyze` doğrulandı (`5.4191 s`, ort. karar süresi `1644.379 ms`); ancak kota ve hız sınırları nedeniyle 5 tekrarlı benchmark tablosu deterministik `FakeModel` üzerinden ölçüldü. Canlı API ile çalıştırmak için `DIFFGUARD_JEV_API_KEY` ortam değişkeni tanımlanarak `ruby bin/diffguard analyze` kullanılabilir.
+- **Free Tier Hız Sınırı Nedeniyle Sıfır Beklemeli Canlı Benchmark:** Gemini Free Tier dakikada 15 istek (15 RPM) sınırına sahip olduğu için `benchmark --live` modunda istekler arası `4.2 sn` hız sınırlama (`--pace`) ve `429` beklemesi uygulanmıştır; bu nedenle canlı API koşusu başına toplam süre ~`103.4 s` ölçülmüştür. Ücretli/yüksek kotalı bir uç noktada `--pace 0` ile beklemeksizin çalıştırılabilir.
